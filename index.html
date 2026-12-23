@@ -11,6 +11,17 @@
 @media(max-width:480px){.activity-line{grid-template-columns:5cqw minmax(0,1fr);gap:1cqw;width:86%}.activity-btn{min-height:10cqw}.detail-title{font-size:5.5cqw}.gift-caption{font-size:3.8cqw}.tier span{font-size:3.65cqw}.recharge-notice p{font-size:3.7cqw}}
 @media(prefers-reduced-motion:reduce){.detail-flake{animation:none;top:var(--static)}}
 
+.activity-btn.flipping{animation:flip .82s cubic-bezier(.46,.02,.35,1) both}
+button.gift-card{appearance:none;padding:0;width:100%;position:relative;cursor:zoom-in;min-width:0;touch-action:manipulation}
+button.gift-card img{position:absolute;inset:0}
+.focus-gift[open]{position:fixed;inset:0;margin:0;width:100%;height:100%;max-height:none;max-width:none;padding:0;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;z-index:100;color:var(--ink);font-family:var(--font)}
+.focus-gift::backdrop{background:rgba(224,234,241,.91);backdrop-filter:blur(9px);animation:mist .48s ease both}
+@keyframes mist{from{opacity:0}to{opacity:1}}
+.focus-gift .gift-card{width:min(82vw,62vh,540px);flex:none;transform-origin:top left;cursor:zoom-out;background-color:#e7edf1;box-shadow:0 18px 50px #425e7526,inset 0 2px 6px #fff}
+.focus-caption{white-space:pre-wrap;text-align:center;line-height:1.6;font-size:clamp(16px,4vw,22px);margin-top:20px;width:min(86vw,520px);overflow-wrap:anywhere;max-height:19vh;overflow:auto}
+.dismiss{position:absolute;top:max(16px,env(safe-area-inset-top));right:18px;border:1px solid #cad9e3;background:#ffffffdf;border-radius:50%;width:44px;height:44px;font-size:26px}
+.focus-gift.leaving::backdrop{animation:clearMist .42s both}.leaving .focus-caption,.leaving .dismiss{opacity:0}@keyframes clearMist{to{opacity:0}}
+
 :root{--ink:#425461;--accent:#91b8cc;--paper:#f4f9fb;--font:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;}</style></head><body><main id="stage"></main><script>window.INVITATION_DATA={"coverClub":"「凌晨俱乐部」","inviteTitle":"圣诞/活动·邀请函","greeting":"凌晨俱乐部诚挚邀请您光临","date":"12/25","mainClub":"「凌晨俱乐部」","noticeTitle":"充值须知","notice":"• 累计充值可获更多福利\n• 预存都需交给团长管理 私下走卡被跑一律与团无关。\n• 婉拒无理由退卡 退卡仅退80%","rights":"最终解释权归凌晨俱乐部所有","qr":"","activities":[{"label":"01. 圣诞限定周星礼","image":"","body":""},{"label":"02. 圣诞预存活动","image":"","body":""},{"label":"03. 圣诞限定小卡合集","image":"","body":""},{"label":"04. 圣诞节月冠合集","image":"","body":""},{"label":"…","image":"","body":""}],"theme":{"cover":"","background":"","foreground":"#425461","accent":"#91b8cc","paper":"#f4f9fb","font":"sans","motion":"snow","bubbles":true,"glass":true,"coverHeadline":"Merry Christmas","coverPrompt":"点击进入活动界面","bubbleDensity":18},"gifts":{"count":"4","items":[{"text":"泡泡玛特圣诞系列crybaby\n140r","image":"","preset":1},{"text":"圣诞巧克力花环52r","image":"","preset":2},{"text":"苹果糖25r","image":"","preset":3},{"text":"热可可12r","image":"","preset":4},{"text":"","image":"","preset":0},{"text":"","image":"","preset":0}]},"recharge":{"count":"4","items":[{"text":"充值188R\n享受点单98折+专属VIP卡"},{"text":"充值299R\n享受点单97折+小窝可拉2倍+专属VIP卡"},{"text":"充值399R\n享受点单96折+小窝可拉5倍+专属VIP卡"},{"text":"充值520R\n享受点单95折+小窝可拉7倍+群冠1天+专属VIP卡"},{"text":""},{"text":""}],"noticeTitle":"充值须知","notice":"• 累计充值可获更多福利\n• 预存都需交给团长管理 私下走卡被跑一律与团无关。\n• 婉拒无理由退卡 退卡仅退80%","club":"「凌晨俱乐部」"}};window.START_PAGE="cover";(function(){
   const d=window.INVITATION_DATA, start=window.START_PAGE||'cover', stage=document.getElementById('stage');
   const make=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
@@ -25,7 +36,7 @@
   const title=add(main,'div','title-area');add(title,'div','script-title','Invitation');add(title,'div','invite-label',d.inviteTitle);
   const grid=add(main,'div','invite-grid');if(!d.theme.glass)grid.classList.add('without-glass');add(grid,'div','glass').setAttribute('aria-hidden','true');const content=add(grid,'div','content');add(content,'h1','greeting',d.greeting);const date=add(content,'div','date');add(date,'span','','Date:');add(date,'span','',d.date);add(content,'div','limited','圣诞°限定');const activities=add(content,'div','activities');
   d.activities.forEach((a,i)=>{
-    const button=btn(activities,'activity-btn',null,'查看 '+a.label,()=>show('detail'+i));
+    const button=btn(activities,'activity-btn',null,'查看 '+a.label,()=>travel('detail'+i,button));
     const m=a.label.match(/^(\d{1,2})[.、．]\s*(.*)$/);
     if(m){const line=add(button,'span','activity-line');add(line,'span','activity-number',m[1].padStart(2,'0')+'.');add(line,'span','activity-label',m[2]);}
     else add(button,'span','activity-other',a.label);
@@ -50,7 +61,7 @@
     if(i===0){
       const inner=add(p,'div','detail-inner');add(inner,'h1','detail-title','• '+a.label.replace(/^\d+[.、．]\s*/,''));
       const grid=add(inner,'div','gift-grid');
-      d.gifts.items.slice(0,Number(d.gifts.count)).forEach(item=>{const cell=add(grid,'div','gift-item'),card=add(cell,'div','gift-card');if(item.image){const img=add(card,'img');img.src=item.image;img.alt=item.text||'活动礼物';}else if(item.preset){card.classList.add('preset','preset-'+item.preset);card.setAttribute('role','img');card.setAttribute('aria-label',item.text||'活动礼物');}add(cell,'p','gift-caption',item.text);});
+      d.gifts.items.slice(0,Number(d.gifts.count)).forEach(item=>{const cell=add(grid,'div','gift-item'),card=btn(cell,'gift-card',null,'放大查看 '+(item.text||'礼物'),()=>zoom(card,item.text));if(item.image){const img=add(card,'img');img.src=item.image;img.alt=item.text||'活动礼物';}else if(item.preset){card.classList.add('preset','preset-'+item.preset);card.setAttribute('aria-label',item.text||'活动礼物');}add(cell,'p','gift-caption',item.text);});
     }else if(i===1){
       tree(p);add(p,'div','tree-star').setAttribute('aria-hidden','true');
       const inner=add(p,'div','detail-inner');const tiers=add(inner,'div','tier-list');
@@ -98,12 +109,13 @@
   const sprites=[crystalSprite(0),crystalSprite(1),crystalSprite(2)],dots=[dotSprite(false),dotSprite(true)];
   const random=(a,b)=>a+Math.random()*(b-a);
   const smooth=(a,b,t)=>{const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2*x);};
-  function enter(){
-    if(locked||current!=='cover')return;
-    if(d.theme.motion==='none'||matchMedia('(prefers-reduced-motion: reduce)').matches){show('main');return;}
-    locked=true;snow.classList.add('flipping');snow.disabled=true;
+  function enter(){travel('main',snow)}
+  function travel(target,source){
+    if(locked)return;
+    if(d.theme.motion==='none'||matchMedia('(prefers-reduced-motion: reduce)').matches){show(target);return;}
+    locked=true;source.classList.add('flipping');source.disabled=true;
     const ctx=snowCanvas.getContext('2d');
-    if(!ctx){snow.classList.remove('flipping');snow.disabled=false;locked=false;show('main');return;}
+    if(!ctx){source.classList.remove('flipping');source.disabled=false;locked=false;show(target);return;}
     const w=stage.getBoundingClientRect().width,h=window.innerHeight;
     const ratio=Math.min(window.devicePixelRatio||1,2);
     snowCanvas.width=Math.ceil(w*ratio);snowCanvas.height=Math.ceil(h*ratio);ctx.scale(ratio,ratio);
@@ -139,18 +151,51 @@
         ctx.save();ctx.translate(x,y);if(p.kind==='crystal')ctx.rotate(p.angle+p.spin*t);
         ctx.globalAlpha=p.alpha;ctx.drawImage(p.sprite,-p.size/2,-p.size/2,p.size,p.size);ctx.restore();
       }
-      if(!changed&&t>=(d.theme.motion==='fade'?.96:1.30)){changed=true;show('main');}
+      if(!changed&&t>=(d.theme.motion==='fade'?.96:1.30)){changed=true;show(target);}
       if(t<duration){requestAnimationFrame(frame);}
       else{
-        if(!changed)show('main');
+        if(!changed)show(target);
         veil.classList.remove('active');veil.style.opacity='0';
         ctx.clearRect(0,0,w,h);snowCanvas.width=snowCanvas.height=1;
-        snow.classList.remove('flipping');snow.disabled=false;locked=false;
+        source.classList.remove('flipping');source.disabled=false;locked=false;
       }
     }
     requestAnimationFrame(frame);
   }
   Object.values(pages).filter(p=>p.classList.contains("detail")).forEach(p=>addSnow(p));
+  function zoom(card,label){
+    if(locked||document.querySelector('.focus-gift'))return;
+    const modal=add(document.body,'dialog','focus-gift');
+    modal.setAttribute('aria-label',label||'礼物详情');
+    const big=card.cloneNode(true);big.setAttribute('aria-label','关闭礼物特写');modal.append(big);
+    const caption=add(modal,'div','focus-caption',label);
+    const close=btn(modal,'dismiss','×','关闭',hide);
+    const root=document.documentElement,prev=root.style.overflow;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||!big.animate;
+    let exiting=false;
+    if(modal.showModal)modal.showModal();else modal.setAttribute('open','');
+    root.style.overflow='hidden';
+    function offset(){
+      const a=card.getBoundingClientRect(),b=big.getBoundingClientRect();
+      return 'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+a.width/b.width+')';
+    }
+    card.style.visibility='hidden';
+    const ease='cubic-bezier(.22,.72,.2,1)';
+    if(!reduced){
+      big.animate([{transform:offset()},{transform:'none'}],{duration:620,easing:ease});
+      caption.animate([{opacity:0},{opacity:1}],{delay:240,duration:350,fill:'backwards'});
+    }
+    function hide(){
+      if(exiting)return;exiting=true;
+      const done=()=>{card.style.visibility='';modal.remove();root.style.overflow=prev;card.focus({preventScroll:true})};
+      if(reduced)return done();
+      const start=getComputedStyle(big).transform;
+      big.getAnimations().forEach(x=>x.cancel());
+      modal.classList.add('leaving');
+      big.animate([{transform:start},{transform:offset()}],{duration:420,easing:ease,fill:'forwards'}).finished.then(done,done);
+    }
+    modal.onclick=hide;modal.oncancel=e=>{e.preventDefault();hide()};
+  }
   show(start);
 })();
 </script></body></html>
